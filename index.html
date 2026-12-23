@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fieldnotes · Checkout lab</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f6;color:#122939;font:16px/1.5 system-ui,sans-serif}
+main{width:min(100% - 32px,440px);margin:clamp(20px,8vh,85px) auto}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:1.1rem}
+header strong{font-size:20px;letter-spacing:-.9px}
+.tag{font-size:11px;letter-spacing:1px;font-weight:700;color:#385773}
+article{background:white;border-radius:20px;border:1px solid #d7e0e5;padding:clamp(18px,5vw,28px);box-shadow:0 10px 30px #152e410a}
+h1{font-size:24px;line-height:1.3;margin:0 0 22px;letter-spacing:-.8px}
+.product{justify-content:start;padding-bottom:20px;border-bottom:1px dashed #ccd5dd}
+.product svg{width:84px}
+p{margin:6px 0;color:#476071;font-size:14px}
+.total{margin:16px 0 18px}
+.total b{font-size:22px;letter-spacing:-.5px}
+button{touch-action:manipulation;cursor:pointer;color:white;background:#075d58;font:600 15px system-ui,sans-serif;border:0;border-radius:12px;min-height:48px;width:100%}
+button:hover{background:#09443f}
+button:disabled{cursor:default;background:#e0f6e8;color:#125642}
+#note{margin:13px 0 0;text-align:center}
+aside{margin-top:18px;background:#e4ecf0;border-radius:16px;padding:18px}
+aside button{background:transparent;border:1px solid #6d8290;color:#17364b;min-height:40px;margin-top:8px;font-size:14px}
+aside button:hover{color:white}
+[hidden]{display:none}
+small{display:block;font-size:12px;color:#455969;margin-top:16px;text-align:center}
+</style>
+<main>
+  <header><strong>Fieldnotes</strong><span class="tag">CHECKOUT LAB</span></header>
+  <article>
+    <h1>Review order</h1>
+    <div class="row product">
+      <svg viewBox="0 0 90 98" role="img" aria-label="Sage canvas tote">
+        <rect width="90" height="98" rx="12" fill="#edf1de"/>
+        <ellipse cx="46" cy="85" rx="31" ry="5" fill="#dadfce"/>
+        <path d="M30 43V25a15 15 0 0 1 30 0v18" fill="none" stroke="#315d47" stroke-width="5"/>
+        <path d="M17 31H73L69 83H21Z" fill="#50795d"/>
+        <path d="M17 31H73L72 39H18Z" fill="#224f41"/>
+        <path d="M30 62L44 46L50 54L55 50L64 62Z" fill="#dce7c3"/>
+        <circle cx="55" cy="45" r="3" fill="#ffd596"/>
+      </svg>
+      <div><strong>Trail canvas tote</strong><p>Sage green · Qty 1</p><p>Shipping included</p></div>
+    </div>
+    <div class="row total"><span>Total</span><b>₹1,249.00</b></div>
+    <button id="pay">Place test order</button>
+    <p role="status" id="note">No real money will move.</p>
+  </article>
+  <aside>
+    <div class="tag">PAYMENT SIMULATOR</div>
+    <p id="hint">Place an order, then simulate a payment event.</p>
+    <button hidden id="capture">Send capture event</button>
+    <button hidden id="fresh">Start a new order</button>
+  </aside>
+  <small>Local demo · Fictional store · INR</small>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const pay = byId('pay'), capture = byId('capture'), fresh = byId('fresh');
+const storageKey = 'fieldnotes-order';
+const order = JSON.parse(sessionStorage.getItem(storageKey)) ||
+  {orderId: crypto.randomUUID(), requestId: crypto.randomUUID(), amount: 124900};
+let pending = false;
+let busy = false;
+
+function render(payment) {
+  const paid = payment.status === 'captured';
+  pending = true;
+  pay.disabled = paid;
+  pay.textContent = paid ? 'Paid · ₹1,249.00' : 'Check payment status';
+  byId('note').textContent = paid ? 'Payment confirmed.' : 'Awaiting payment confirmation.';
+  capture.hidden = paid;
+  fresh.hidden = !paid;
+  byId('hint').textContent = paid ? 'Payment recorded for this order.' :
+    'Send the capture event, then check payment status above.';
+}
+
+async function submit() {
+  if (busy) return;
+  busy = true;
+  pay.disabled = true;
+  sessionStorage.setItem(storageKey, JSON.stringify(order));
+  try {
+    const response = pending ? await fetch('/orders/' + order.orderId) :
+      await fetch('/orders', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(order)});
+    if (!response.ok) throw new Error('No confirmation');
+    render(await response.json());
+  } catch {
+    pay.disabled = false;
+    pay.textContent = 'Retry same order';
+    byId('note').textContent = 'Confirmation unavailable. Keep this order open.';
+  } finally { busy = false; }
+}
+pay.onclick = submit;
+capture.onclick = async () => {
+  capture.disabled = true;
+  try {
+    const result = await fetch('/events', {method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({orderId:order.orderId, amount:order.amount, eventId:crypto.randomUUID(), kind:'captured'})});
+    if (!result.ok) throw new Error('Event rejected');
+    byId('hint').textContent = 'Capture delivered. Check payment status above.';
+    capture.hidden = true;
+  } catch {
+    byId('hint').textContent = 'Event delivery uncertain. Check payment status.';
+  } finally { capture.disabled = false; }
+};
+fresh.onclick = () => { sessionStorage.removeItem(storageKey); location.reload(); };
+if (sessionStorage.getItem(storageKey)) {
+  pay.textContent = 'Resume same order';
+  byId('note').textContent = 'Check your previous order before starting a new one.';
+}
+</script>
+</html>

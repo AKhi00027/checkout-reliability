@@ -1,0 +1,13 @@
+{
+  "name": "checkout-reliability",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node server.ts",
+    "test": "node --test api.test.ts browser.test.ts",
+    "test:api": "node --test api.test.ts"
+  },
+  "devDependencies": { "playwright": "1.62.1" }
+}
