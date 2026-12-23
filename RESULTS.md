@@ -2,6 +2,8 @@
 
 [Run locally](README.md) · [Latest execution logs](https://github.com/AKhi00027/checkout-reliability/actions/workflows/checks.yml)
 
+[Chromium](https://github.com/AKhi00027/checkout-reliability/actions/runs/51252235746/job/158314137671) and [WebKit](https://github.com/AKhi00027/checkout-reliability/actions/runs/51252235746/job/158314137099) both passed 11/11 checks. The seven API checks repeat in both jobs.
+
 Each test uses a new database for a single intended purchase. Every accepted charge is 124,900 paise. The table gives the assertions the suite enforces. Check CI for execution status.
 
 | Test | Fault or action | Required outcome |

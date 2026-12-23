@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="312" viewBox="0 0 1060 312" role="img" aria-labelledby="title desc">
+  <title id="title">One checkout, two retry strategies</title>
+  <desc id="desc">The correct retry reuses both identifiers and captures 1,249 rupees. A broken retry generates new identifiers and captures twice, totalling 2,498 rupees. Both receipts look successful.</desc>
+  <rect width="1060" height="312" rx="20" fill="#0D2133"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="36" y="46" fill="#FEFEFF" font-size="27" font-weight="bold">One purchase. Two ways to retry.</text>
+    <text x="1024" y="44" fill="#A4BFD2" text-anchor="end" font-size="16" letter-spacing="2">CHECKOUT TEST</text>
+    <path d="M36 71H1024" stroke="#335061"/>
+    <g fill="#ABC4D7" font-size="15" letter-spacing="1.8">
+      <text x="78" y="108">CLIENT BEHAVIOUR</text>
+      <text x="403" y="108">RECEIPT</text><text x="646" y="108">CAPTURES</text>
+      <text x="1008" y="108" text-anchor="end">LEDGER TOTAL</text>
+    </g>
+    <rect x="31" y="129" width="998" height="70" fill="#10373F" rx="11"/>
+    <rect x="31" y="212" width="998" height="70" fill="#362B37" rx="11"/>
+    <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M49 164l6 6 11-14" stroke="#70E4C6"/>
+      <path d="M51 241l12 12m0-12-12 12" stroke="#FFBB99"/>
+    </g>
+    <g fill="#F5FAFF" font-size="23">
+      <text x="78" y="172">Reuse both IDs</text><text x="78" y="255">Replace both IDs</text>
+      <text x="403" y="172">Paid</text><text x="403" y="255">Paid</text>
+      <text x="646" y="172">1</text><text x="646" y="255">2</text>
+    </g>
+    <g fill="#69DEC3"><rect x="676" y="155" width="62" height="17" rx="4"/></g>
+    <g fill="#FFB58D"><rect x="676" y="238" width="62" height="17" rx="4"/><rect x="743" y="238" width="62" height="17" rx="4"/></g>
+    <g text-anchor="end" font-size="31" font-weight="bold" font-family="Arial,DejaVu Sans,sans-serif">
+      <text x="1008" y="175" fill="#70E4C6">₹1,249</text><text x="1008" y="258" fill="#FFBB99">₹2,498</text>
+    </g>
+  </g>
+</svg>

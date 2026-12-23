@@ -1,6 +1,10 @@
 # Checkout reliability
 
-**A successful receipt can hide a duplicate charge.** In the deliberately broken client scenario, one ₹1,249 purchase produces two valid captures worth ₹2,498. Checking the whole ledger exposes the error.
+**A successful receipt can hide a duplicate charge.** After a lost response, should the checkout start again? This test follows the purchase from a Playwright browser through a Node.js API to a SQLite ledger.
+
+![Reusing both IDs captures ₹1,249 once. Replacing them produces two captures totalling ₹2,498. Both receipts say paid.](checkout.svg)
+
+**Release decision** · Retry with the original order and request IDs. The [broken client test](api.test.ts) proves why checking a status code alone misses the extra charge.
 
 [See the scenarios](RESULTS.md) · [Architecture](DESIGN.md) · [Browser tests](browser.test.ts) · [CI](https://github.com/AKhi00027/checkout-reliability/actions) · [Portfolio](https://github.com/AKhi00027)
 
@@ -23,4 +27,4 @@ npx playwright install chromium
 npm test
 ```
 
-Playwright tests desktop and phone layouts. It drops a response after a successful write, refreshes the page and compares both requests. The receipt, API and SQLite records must agree on **one purchase**. CI also runs WebKit. Phone tests use browser emulation.
+Playwright tests desktop and phone layouts. It drops a response after a successful write, refreshes the page and compares both requests. The receipt, API and SQLite records must agree on **one purchase**. The [verified run](https://github.com/AKhi00027/checkout-reliability/actions/runs/51252235746) passed 11 checks in each browser job. The phone tests use emulation in Chromium and WebKit.
